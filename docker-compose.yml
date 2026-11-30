@@ -1,0 +1,36 @@
+services:
+  frontend:
+    build:
+      context: ./Frontend
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_BackendURL: ${NEXT_PUBLIC_BackendURL}
+        NEXT_PUBLIC_Publishable_Key: ${NEXT_PUBLIC_Publishable_Key}
+
+    container_name: tourism-frontend
+
+    ports:
+      - "3000:3000"
+
+    env_file:
+      - ./Frontend/.env
+
+    depends_on:
+      - backend
+
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./Backend
+      dockerfile: Dockerfile
+
+    container_name: tourism-backend
+
+    ports:
+      - "4567:4567"
+
+    env_file:
+      - ./Backend/.env
+
+    restart: unless-stopped
