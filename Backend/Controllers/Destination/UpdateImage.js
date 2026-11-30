@@ -1,7 +1,5 @@
-
 let Database = require("../../Models/DestinationDataBase");
 let { validationResult } = require("express-validator");
-let DubaiTimeZone =require("../../utils/DubaiTimeZone")
 
 let UpdateTour = async (req, res) => {
   try {
@@ -13,7 +11,9 @@ let UpdateTour = async (req, res) => {
     // Validation
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      return res.status(401).json({ message: "Validation error", error: errors.array() });
+      return res
+        .status(401)
+        .json({ message: "Validation error", error: errors.array() });
     }
 
     // Fetch the destination
@@ -30,63 +30,58 @@ let UpdateTour = async (req, res) => {
     //  Handle BookingOptions: Update existing + Add new ones
     if (req.body.BookingOption && req.body.BookingOption) {
       for (let option of req.body.BookingOption) {
-        
         // Check if this is an existing booking option (has _id) or a new one
-        if (option._id && option._id !== 'undefined' && option._id !== 'null') {
+        if (option._id && option._id !== "undefined" && option._id !== "null") {
           //  UPDATE EXISTING BOOKING OPTION
           const booking = destination.BookingOption.id(option._id);
-          
-  
-  
-  if (booking) {
-  booking.PricingModel = option.PricingModel || booking.PricingModel;
-  booking.BasePrice = option.BasePrice || booking.BasePrice;
-  booking.Category = option.Category || booking.Category;
-  booking.Duration = option.Duration || booking.Duration;
 
-  const newTotalSlots = option.Slots || booking.Slots;
-  const oldOriginalSlots = booking.OriginalSlots || newTotalSlots;
+          if (booking) {
+            booking.PricingModel = option.PricingModel || booking.PricingModel;
+            booking.BasePrice = option.BasePrice || booking.BasePrice;
+            booking.Category = option.Category || booking.Category;
+            booking.Duration = option.Duration || booking.Duration;
 
-  booking.OriginalSlots = newTotalSlots; // Keep the old for calculations
-  booking.Slots = newTotalSlots;
+            const newTotalSlots = option.Slots || booking.Slots;
+            const oldOriginalSlots = booking.OriginalSlots || newTotalSlots;
 
-  // Handle CarCapacity based on PricingModel
-  if (option.PricingModel === "FixedUnit") {
-  booking.CarCapacity = option.CarCapacity === "" ? 0 : option.CarCapacity || booking.CarCapacity;
-  } else {
-    booking.CarCapacity = undefined;
-  }
+            booking.OriginalSlots = newTotalSlots; // Keep the old for calculations
+            booking.Slots = newTotalSlots;
 
+            // Handle CarCapacity based on PricingModel
+            if (option.PricingModel === "FixedUnit") {
+              booking.CarCapacity =
+                option.CarCapacity === ""
+                  ? 0
+                  : option.CarCapacity || booking.CarCapacity;
+            } else {
+              booking.CarCapacity = undefined;
+            }
 
-  //  Adjust SlotByDate based on the new Slots value
-  if (booking.SlotByDate && booking.SlotByDate.length > 0 ) {
-    
-    
-    booking.SlotByDate = booking.SlotByDate.map(slotDate => {
-      
-      const totalBooked = oldOriginalSlots - slotDate.RemainingSlots;
-       
-      let newRemaining = newTotalSlots - totalBooked;
-    // If admin reduced total slots below already booked count
-    // keep remaining = 0 but never negative
+            //  Adjust SlotByDate based on the new Slots value
+            if (booking.SlotByDate && booking.SlotByDate.length > 0) {
+              booking.SlotByDate = booking.SlotByDate.map((slotDate) => {
+                const totalBooked = oldOriginalSlots - slotDate.RemainingSlots;
 
-      if (newRemaining < 0) newRemaining = 0;
-      return {
-        Date: slotDate.Date,
-        RemainingSlots: newRemaining
-      };
-    });
-  }
+                let newRemaining = newTotalSlots - totalBooked;
+                // If admin reduced total slots below already booked count
+                // keep remaining = 0 but never negative
 
-  console.log(`✅ Updated existing booking option: ${option._id} | Slots adjusted from ${oldOriginalSlots} → ${newTotalSlots}`);
-}
-        }
-  
-  
-  else {
+                if (newRemaining < 0) newRemaining = 0;
+                return {
+                  Date: slotDate.Date,
+                  RemainingSlots: newRemaining,
+                };
+              });
+            }
+
+            console.log(
+              `✅ Updated existing booking option: ${option._id} | Slots adjusted from ${oldOriginalSlots} → ${newTotalSlots}`,
+            );
+          }
+        } else {
           //  ADD NEW BOOKING OPTION (no _id)
           const slots = option.Slots || 0;
-          
+
           const newBookingOption = {
             PricingModel: option.PricingModel,
             BasePrice: option.BasePrice || 0,
@@ -94,16 +89,19 @@ let UpdateTour = async (req, res) => {
             Duration: option.Duration,
             Slots: slots,
             OriginalSlots: slots, //  Set OriginalSlots = Slots for new options
-            SlotByDate: [] // ✅Initialize empty array
+            SlotByDate: [], // ✅Initialize empty array
           };
-          
+
           // Only add CarCapacity for FixedUnit
           if (option.PricingModel === "FixedUnit") {
-            newBookingOption.CarCapacity = option.CarCapacity === "" ? 0 : Number(option.CarCapacity) || 0;
+            newBookingOption.CarCapacity =
+              option.CarCapacity === "" ? 0 : Number(option.CarCapacity) || 0;
           }
-          
+
           destination.BookingOption.push(newBookingOption);
-          console.log(`✅ Added new booking option: ${option.Category} (Slots: ${slots}, OriginalSlots: ${slots})`);
+          console.log(
+            `✅ Added new booking option: ${option.Category} (Slots: ${slots}, OriginalSlots: ${slots})`,
+          );
         }
       }
     }
@@ -119,18 +117,20 @@ let UpdateTour = async (req, res) => {
     await destination.save();
 
     console.log(" Destination updated successfully");
-    console.log("BookingOptions:", JSON.stringify(destination.BookingOption, null, 2));
-    
-    return res.status(200).json({ 
-      message: "Data updated successfully", 
-      result: destination 
+    console.log(
+      "BookingOptions:",
+      JSON.stringify(destination.BookingOption, null, 2),
+    );
+
+    return res.status(200).json({
+      message: "Data updated successfully",
+      result: destination,
     });
-    
   } catch (error) {
     console.log("❌ Internal error:", error);
-    return res.status(500).json({ 
-      message: "Internal error", 
-      error: error.message 
+    return res.status(500).json({
+      message: "Internal error",
+      error: error.message,
     });
   }
 };

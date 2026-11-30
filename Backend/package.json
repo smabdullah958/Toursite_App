@@ -3,9 +3,10 @@
   "version": "1.0.0",
   "main": "index.js",
   "scripts": {
-    "build": "echo \"No build step needed for backend\"",
+    "build": "node --check Server.js",
     "start": "node Server.js",
-    "dev": "nodemon Server.js"
+    "dev": "nodemon Server.js",
+    "lint": "eslint ."
   },
   "keywords": [],
   "author": "",
@@ -31,5 +32,10 @@
     "path": "^0.12.7",
     "resend": "^6.6.0",
     "stripe": "^18.5.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0"
   }
 }
