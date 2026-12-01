@@ -1,4 +1,3 @@
-
 name: Production Deployment
 
 on:
@@ -22,7 +21,6 @@ jobs:
       - name: Check whether this commit already passed CI
         id: check
         uses: actions/github-script@v7
-
         with:
           script: |
             const runs = await github.rest.actions.listWorkflowRuns({
@@ -51,7 +49,6 @@ jobs:
   test-if-needed:
     name: Run Tests If Required
     needs: check-previous-tests
-
     if: needs.check-previous-tests.outputs.tests_passed != 'true'
 
     runs-on: ubuntu-latest
@@ -106,14 +103,14 @@ jobs:
     steps:
       - name: Deploy frontend to Vercel
         env:
-          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+          VERCEL_DEPLOY_HOOK: ${{ secrets.Vercel_Deploy_Hook }}
         run: |
           curl --fail --show-error --silent \
             -X POST "$VERCEL_DEPLOY_HOOK"
 
       - name: Deploy backend to Render
         env:
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+          RENDER_DEPLOY_HOOK: ${{ secrets.Render_Deploy_Hook }}
         run: |
           curl --fail --show-error --silent \
             -X POST "$RENDER_DEPLOY_HOOK"
