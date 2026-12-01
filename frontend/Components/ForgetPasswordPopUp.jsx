@@ -1,5 +1,4 @@
-
-//this is a pop up ofa  forget password 
+//this is a pop up ofa  forget password
 "use client";
 import Loader from "@/Components/Loader";
 import ForgetPasswordThunck from "@/Libraries/ReduxToolkit/AsyncThunck/Auth/FogetPasswordThunck";
@@ -29,7 +28,7 @@ export default function ForgetPasswordPopUp() {
 
   // ForgetPasswordSlice is come from a store bro
   let { Loading, success, errorMessage, DisplayForgetPassword } = useSelector(
-    (state) => state.ForgetPasswordSlice
+    (state) => state.ForgetPasswordSlice,
   );
 
   useEffect(() => {
@@ -52,27 +51,32 @@ export default function ForgetPasswordPopUp() {
       {/* For get Password link */}
       <button
         onClick={() => dispatch(ShowForgetPassword())}
-        className="text-sm font-semibold text-amber-600 hover:text-amber-700 hover:underline transition duration-300 2xl:text-4xl p-3">
+        className="text-sm font-semibold text-amber-600 hover:text-amber-700 hover:underline transition duration-300 p-3 hover:cursor-pointer"
+      >
         Forgot Password?
       </button>
 
       {/* Modal */}
       {DisplayForgetPassword && (
         <div className="fixed inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm z-50">
-          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 p-8 rounded-2xl shadow-2xl w-[420px] max-w-full flex flex-col animate-fadeIn border border-amber-200  2xl:w-[20vw] 2xl:h-[20vh]">
-            <h2 className="text-2xl font-bold text-center text-amber-900 mb-6 2xl:text-4xl py-3">
+          <div className="bg-gradient-to-br from-amber-50 to-yellow-50 p-6 sm:p-8 rounded-2xl shadow-2xl w-[90vw] max-w-[420px] flex flex-col animate-fadeIn border border-amber-200">
+            <h2 className="text-2xl font-bold text-center text-amber-900 mb-6 py-3">
               Reset Password
             </h2>
 
             <div className="mb-4">
-              <p className="  text-red-500 text-sm 2xl:text-2xl">{errors.Email?.message}</p>
-              <span className={` text-sm 2xl:text-2xl ${(errorMessage==="User is not found")?"text-red-500":"text-green-600"}`}>{errorMessage}</span>
+              <p className="  text-red-500 text-sm">{errors.Email?.message}</p>
+              <span
+                className={` text-sm ${errorMessage === "User is not found" ? "text-red-500" : "text-green-600"}`}
+              >
+                {errorMessage}
+              </span>
 
               <input
                 type="email"
                 placeholder="Enter your email"
                 {...register("Email")}
-                className="border w-full px-4 py-2 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all border-amber-200 bg-white 2xl:px-6 2xl:py-4 mt-5"
+                className="border w-full px-4 py-2 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-400 transition-all border-amber-200 bg-white mt-5"
               />
 
               <div className="flex justify-between gap-4 mt-6">
