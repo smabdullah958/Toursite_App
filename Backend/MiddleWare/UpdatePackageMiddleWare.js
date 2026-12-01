@@ -7,13 +7,13 @@ const storage = new CloudinaryStorage({
   params: {
     folder: "DestinationImages",
     allowed_formats: ["png", "jpeg", "jpg"], // Include jpg
-    public_id: (req, file) => {
+    public_id: () => {
       return Date.now() + "-" + Math.round(Math.random() * 1e9); // Unique file name
     },
   },
 });
 
-const fileFilter = (req, file, cb) => {
+const fileFilter = (_, file, cb) => {
   const allowedType = /jpg|jpeg|png/;
   const mimetype = allowedType.test(file.mimetype);
   if (mimetype) {
@@ -30,7 +30,7 @@ const UpdatePackageMiddleWare = multer({
 });
 
 // Export a middleware that accepts indexed fields
-module.exports= UpdatePackageMiddleWare.fields([
+module.exports = UpdatePackageMiddleWare.fields([
   { name: "Image[0]", maxCount: 1 },
   { name: "Image[1]", maxCount: 1 },
   { name: "Image[2]", maxCount: 1 },

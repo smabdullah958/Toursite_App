@@ -1,5 +1,5 @@
 //package and destination validator
-import { body } from "express-validator";
+let { body } = require("express-validator");
 
 let validator = [
   body("Title").notEmpty().withMessage("title is required"),
