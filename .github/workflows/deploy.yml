@@ -55,7 +55,7 @@ jobs:
 
     strategy:
       matrix:
-        project: [frontend, backend]
+        project: [frontend, Backend]
 
     defaults:
       run:

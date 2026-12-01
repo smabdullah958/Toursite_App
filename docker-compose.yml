@@ -1,7 +1,7 @@
 services:
   frontend:
     build:
-      context: ./Frontend
+      context: ./frontend
       dockerfile: Dockerfile
       args:
         NEXT_PUBLIC_BackendURL: ${NEXT_PUBLIC_BackendURL}
@@ -13,7 +13,7 @@ services:
       - "3000:3000"
 
     env_file:
-      - ./Frontend/.env
+      - ./frontend/.env
 
     depends_on:
       - backend
