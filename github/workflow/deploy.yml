@@ -1,0 +1,119 @@
+
+name: Production Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check-previous-tests:
+    name: Check Previous CI Results
+    runs-on: ubuntu-latest
+
+    outputs:
+      tests_passed: ${{ steps.check.outputs.tests_passed }}
+
+    steps:
+      - name: Check whether this commit already passed CI
+        id: check
+        uses: actions/github-script@v7
+
+        with:
+          script: |
+            const runs = await github.rest.actions.listWorkflowRuns({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: "ci.yml",
+              head_sha: context.sha,
+              status: "completed",
+              per_page: 100
+            });
+
+            const successfulRun = runs.data.workflow_runs.find(
+              run => run.conclusion === "success"
+            );
+
+            const passed = Boolean(successfulRun);
+
+            core.setOutput("tests_passed", String(passed));
+
+            if (passed) {
+              core.info("This exact commit already passed CI. Skipping tests.");
+            } else {
+              core.info("No successful CI run found. Tests are required.");
+            }
+
+  test-if-needed:
+    name: Run Tests If Required
+    needs: check-previous-tests
+
+    if: needs.check-previous-tests.outputs.tests_passed != 'true'
+
+    runs-on: ubuntu-latest
+
+    strategy:
+      matrix:
+        project: [Frontend, Backend]
+
+    defaults:
+      run:
+        working-directory: ./${{ matrix.project }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ${{ matrix.project }}/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run lint
+        run: npm run lint
+
+      - name: Build project
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BackendURL: ${{ vars.NEXT_PUBLIC_BackendURL }}
+          NEXT_PUBLIC_Publishable_Key: ${{ vars.NEXT_PUBLIC_Publishable_Key }}
+
+  deploy:
+    name: Deploy Frontend and Backend
+    runs-on: ubuntu-latest
+
+    needs:
+      - check-previous-tests
+      - test-if-needed
+
+    if: >-
+      always() &&
+      needs.check-previous-tests.result == 'success' &&
+      (
+        needs.test-if-needed.result == 'success' ||
+        needs.test-if-needed.result == 'skipped'
+      )
+
+    steps:
+      - name: Deploy frontend to Vercel
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          curl --fail --show-error --silent \
+            -X POST "$VERCEL_DEPLOY_HOOK"
+
+      - name: Deploy backend to Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          curl --fail --show-error --silent \
+            -X POST "$RENDER_DEPLOY_HOOK"
